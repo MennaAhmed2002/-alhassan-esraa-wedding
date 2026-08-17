@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دعوة زفاف - الحسن و إسراء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital@1&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#152016;
+    --emerald:#1f4d3a;
+    --emerald-deep:#123227;
+    --emerald-light:#3c7a5e;
+    --gold:#c7a252;
+    --gold-light:#e8d9ae;
+    --ivory:#fbf7ee;
+    --blush:#e7c9c0;
+    --shadow: 0 20px 60px rgba(18,50,39,0.25);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:auto; }
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:var(--ivory);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  .display{ font-family:'Aref Ruqaa', serif; }
+  .ayah{ font-family:'Amiri', serif; font-style:italic; }
+
+  /* Lattice pattern background */
+  .lattice{
+    position:absolute; inset:0;
+    background-image:
+      radial-gradient(circle at 50% 50%, transparent 0 18px, rgba(199,162,82,0.10) 19px 20px, transparent 21px);
+    background-size: 70px 70px;
+    pointer-events:none;
+  }
+  .star-motif{
+    position:absolute;
+    width:340px; height:340px;
+    opacity:0.10;
+    animation: spin 90s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes spin{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+  @media (prefers-reduced-motion: reduce){
+    .star-motif{ animation:none; }
+  }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal{
+    opacity:0;
+    transform:translateY(16px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+  .reveal-1{ transition-delay:.03s; }
+  .reveal-2{ transition-delay:.09s; }
+  .reveal-3{ transition-delay:.15s; }
+  .reveal-4{ transition-delay:.21s; }
+  .reveal-5{ transition-delay:.27s; }
+  .reveal-pop{ transform:scale(.97) translateY(12px); }
+  .reveal-pop.in-view{ transform:scale(1) translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+  }
+
+  /* ===== GATE / ENVELOPE SCREEN ===== */
+  #gate{
+    position:fixed; inset:0; z-index:50;
+    background: linear-gradient(180deg, var(--emerald-deep), var(--emerald));
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; text-align:center;
+    color:var(--ivory);
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+  }
+  #gate.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  #gate .star-motif{ top:50%; left:50%; transform:translate(-50%,-50%); filter:invert(1);}
+  .gate-eyebrow{
+    letter-spacing:6px; font-size:13px; color:var(--gold-light);
+    margin-bottom:18px; z-index:1;
+  }
+  .gate-names{
+    font-family:'Aref Ruqaa', serif;
+    font-weight:700;
+    font-size:clamp(56px,14vw,108px);
+    color:var(--gold-light);
+    z-index:1;
+    line-height:1.25;
+  }
+  .gate-sub{
+    font-size:15px; margin-top:10px; color:rgba(251,247,238,0.75); z-index:1;
+  }
+  .envelope-btn{
+    z-index:1;
+    margin-top:44px;
+    background:transparent;
+    border:1px solid var(--gold);
+    color:var(--gold-light);
+    font-family:'Tajawal',sans-serif;
+    font-size:16px;
+    padding:16px 46px;
+    border-radius:999px;
+    cursor:pointer;
+    letter-spacing:1px;
+    transition: background .35s ease, color .35s ease, transform .35s ease;
+  }
+  .envelope-btn:hover{ background:var(--gold); color:var(--emerald-deep); transform:translateY(-2px); }
+  .envelope-btn:focus-visible{ outline:2px solid var(--gold-light); outline-offset:4px; }
+
+  /* ===== MUSIC TOGGLE ===== */
+  #music-toggle{
+    position:fixed; top:22px; left:22px; z-index:60;
+    background:var(--emerald-deep); color:var(--gold-light);
+    border:1px solid var(--gold); border-radius:999px;
+    width:46px; height:46px; cursor:pointer; font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow);
+  }
+  #music-toggle:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+
+  /* ===== MAIN CONTENT ===== */
+  main{ opacity:0; transition: opacity 1s ease .2s; }
+  main.show{ opacity:1; }
+
+  section{ position:relative; padding:110px 22px; }
+  .divider{
+    width:1px; height:60px; background:linear-gradient(var(--gold), transparent);
+    margin:0 auto;
+  }
+  .divider-flip{
+    width:1px; height:60px; background:linear-gradient(transparent, var(--gold));
+    margin:0 auto;
+  }
+
+  /* HERO */
+  #hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    background: radial-gradient(ellipse at 50% 20%, #f4ecd8 0%, var(--ivory) 60%);
+  }
+  #hero .eyebrow{ letter-spacing:6px; color:var(--emerald-light); font-size:13px; margin-bottom:20px; }
+  #hero .ayah{ max-width:640px; color:var(--emerald-deep); font-size:22px; line-height:2.1; margin:26px auto 8px; }
+  #hero .lead{ color:#5b6b60; max-width:560px; margin:14px auto 30px; line-height:2; font-size:15.5px; }
+  #hero .names{
+    font-size:clamp(56px,11vw,110px);
+    background:linear-gradient(180deg, #a9843c, #c7a252 45%, #8f6e2c);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    line-height:1.15;
+  }
+  #hero .amp{ color:var(--emerald); font-size:0.5em; vertical-align:middle; }
+  #hero .date-line{
+    margin-top:26px; color:var(--emerald-deep); font-size:16px; letter-spacing:1px;
+  }
+
+  /* COUNTDOWN */
+  #countdown{ background:var(--emerald-deep); color:var(--ivory); text-align:center; }
+  #countdown .eyebrow{ color:var(--gold-light); letter-spacing:5px; font-size:12px; }
+  #countdown h2{ font-family:'Aref Ruqaa',serif; font-size:38px; margin:14px 0 46px; color:var(--gold-light); }
+  .clock{ display:flex; gap:26px; justify-content:center; flex-wrap:wrap; }
+  .clock-unit{
+    width:110px; height:110px; border:1px solid var(--gold);
+    border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:rgba(199,162,82,0.06);
+  }
+  .clock-unit .num{ font-size:34px; font-weight:700; color:var(--gold-light); font-family:'Tajawal',sans-serif; }
+  .clock-unit .label{ font-size:12px; margin-top:4px; color:rgba(251,247,238,0.7); }
+
+  /* EVENT DETAILS */
+  #details{ text-align:center; }
+  #details .eyebrow{ color:var(--emerald-light); letter-spacing:5px; font-size:12px; }
+  #details h2{ font-family:'Aref Ruqaa',serif; font-size:38px; margin:14px 0 50px; color:var(--emerald-deep); }
+  .cards{ display:flex; gap:30px; justify-content:center; flex-wrap:wrap; max-width:920px; margin:0 auto; }
+  .card{
+    background:#fff; border:1px solid var(--gold-light); border-radius:18px;
+    padding:38px 32px; width:320px; box-shadow:var(--shadow);
+  }
+  .card .icon{ font-size:30px; margin-bottom:14px; display:block; }
+  .card h3{ font-family:'Aref Ruqaa',serif; font-size:22px; color:var(--emerald-deep); margin-bottom:10px; }
+  .card p{ color:#5b6b60; line-height:1.9; font-size:15px; }
+  .map-btn{
+    display:inline-block; margin-top:18px;
+    color:var(--emerald-deep); border-bottom:1px solid var(--gold);
+    text-decoration:none; font-size:14px; padding-bottom:2px;
+  }
+
+  /* WISHES */
+  #wishes{ background:linear-gradient(180deg, var(--ivory), var(--blush)); text-align:center; }
+  #wishes .eyebrow{ color:var(--emerald-light); letter-spacing:5px; font-size:12px; }
+  #wishes h2{ font-family:'Aref Ruqaa',serif; font-size:38px; margin:14px 0 40px; color:var(--emerald-deep); }
+  #wish-form{ max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  #wish-form input, #wish-form textarea{
+    font-family:'Tajawal',sans-serif; font-size:15px;
+    padding:14px 18px; border-radius:12px; border:1px solid var(--gold-light);
+    background:#fff; resize:none;
+  }
+  #wish-form input:focus, #wish-form textarea:focus{ outline:2px solid var(--gold); }
+  #wish-form button{
+    background:var(--emerald); color:var(--ivory); border:none;
+    padding:15px; border-radius:12px; font-family:'Tajawal',sans-serif; font-size:15px;
+    cursor:pointer; transition: background .3s ease;
+  }
+  #wish-form button:hover{ background:var(--emerald-deep); }
+  .wish-btn{
+    display:inline-block;
+    background:var(--emerald); color:var(--ivory);
+    text-decoration:none;
+    padding:16px 44px; border-radius:999px;
+    font-family:'Tajawal',sans-serif; font-size:16px;
+    box-shadow:var(--shadow);
+    transition: background .3s ease, transform .3s ease;
+  }
+  .wish-btn:hover{ background:var(--emerald-deep); transform:translateY(-2px); }
+  .wish-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:4px; }
+
+  footer{ text-align:center; padding:34px 22px; color:#8a9a8f; font-size:12px; background:var(--emerald-deep); }
+  footer span{ color:var(--gold-light); }
+
+  @media (max-width:768px){
+    section{ padding:80px 18px; }
+    #hero .ayah{ font-size:18px; line-height:1.9; }
+    #hero .lead{ font-size:14.5px; }
+    .clock{ gap:16px; }
+    .clock-unit{ width:88px; height:88px; }
+    .clock-unit .num{ font-size:26px; }
+    .card{ width:100%; max-width:380px; padding:30px 24px; }
+    #countdown h2, #details h2, #wishes h2{ font-size:30px; }
+  }
+  @media (max-width:400px){
+    .clock{ gap:10px; }
+    .clock-unit{ width:72px; height:72px; }
+    .clock-unit .num{ font-size:21px; }
+    .clock-unit .label{ font-size:10px; }
+    .envelope-btn{ padding:14px 34px; font-size:14px; }
+    .gate-names{ font-size:44px; }
+    .wish-btn{ padding:14px 30px; font-size:14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background music -->
+<audio id="bg-music" loop preload="auto">
+  <source src="عروس غزالة - عصام العمر - موقع مطبعه-[AudioTrimmer.com].mp3" type="audio/mpeg">
+</audio>
+<button id="music-toggle" aria-pressed="false" aria-label="تشغيل الموسيقى">🎵</button>
+
+<!-- Gate / Envelope -->
+<div id="gate">
+  <svg class="star-motif" viewBox="0 0 200 200"><path d="M100 10 L118 82 L190 82 L132 124 L154 196 L100 152 L46 196 L68 124 L10 82 L82 82 Z" fill="none" stroke="#e8d9ae" stroke-width="1"/></svg>
+  <div class="gate-eyebrow">WEDDING INVITATION</div>
+  <div class="gate-names display">الحسن &amp; إسراء</div>
+  <div class="gate-sub">حضرات الأهل والأحباب، يسعدنا تشريفكم لنا</div>
+  <button class="envelope-btn" id="open-invite">افتح الدعوة 🕊️</button>
+</div>
+
+<main id="main">
+
+  <section id="hero">
+    <div class="lattice"></div>
+    <div class="eyebrow reveal reveal-1">دعوة زفاف مباركة</div>
+    <p class="ayah reveal reveal-2">"وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً"</p>
+    <p class="lead reveal reveal-3">ببالغ الفرح والسرور، يشرفنا نحن العائلة أن ندعوكم لحضور حفل زفافنا المبارك وكتب الكتاب، لتبقوا معنا في هذه الليلة العمرية المميزة.</p>
+    <h1 class="names display reveal reveal-pop reveal-3">الحسن <span class="amp">&amp;</span> إسراء</h1>
+    <div class="date-line reveal reveal-4">يوم الثلاثاء 25 أغسطس 2026 • الساعة 8:00 مساءً</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section id="countdown">
+    <div class="eyebrow reveal">COUNTDOWN</div>
+    <h2 class="reveal reveal-1">باقي على الفرحة</h2>
+    <div class="clock">
+      <div class="clock-unit reveal reveal-pop reveal-1"><span class="num" id="cd-days">00</span><span class="label">يوم</span></div>
+      <div class="clock-unit reveal reveal-pop reveal-2"><span class="num" id="cd-hours">00</span><span class="label">ساعة</span></div>
+      <div class="clock-unit reveal reveal-pop reveal-3"><span class="num" id="cd-min">00</span><span class="label">دقيقة</span></div>
+      <div class="clock-unit reveal reveal-pop reveal-4"><span class="num" id="cd-sec">00</span><span class="label">ثانية</span></div>
+    </div>
+  </section>
+
+  <section id="details">
+    <div class="eyebrow reveal">EVENT DETAILS</div>
+    <h2 class="reveal reveal-1">تفاصيل الحفل والمكان</h2>
+    <div class="cards">
+      <div class="card reveal reveal-2">
+        <span class="icon">📅</span>
+        <h3>الموعد والتوقيت</h3>
+        <p>الثلاثاء 25 أغسطس 2026<br>الساعة 8:00 مساءً</p>
+      </div>
+      <div class="card reveal reveal-3">
+        <span class="icon">🏛️</span>
+        <h3>مكان الاحتفال</h3>
+        <p>قاعة هابينيس<br>دشنا / قنا</p>
+        <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=%D9%82%D8%A7%D8%B9%D8%A9%20%D9%87%D8%A7%D8%A8%D9%8A%D9%86%D9%8A%D8%B3%20%D8%AF%D8%B4%D9%86%D8%A7%20%D9%82%D9%86%D8%A7" target="_blank" rel="noopener">عرض الموقع على الخريطة 📍</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section id="wishes">
+    <div class="eyebrow reveal">WISHES</div>
+    <h2 class="reveal reveal-1">اترك مباركة للعروسين</h2>
+    <p class="reveal reveal-2" style="max-width:480px; margin:0 auto 26px; color:#5b6b60; line-height:2; font-size:15px;">
+      شاركونا فرحتنا بكلمة، سطر، أو دعوة من القلب — هتوصلنا كلها بحب.
+    </p>
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSe1an5mGfs0xXvz3MGk0czhnlUP2p0pLnQujh6G70m2PpT95A/viewform" target="_blank" rel="noopener" class="wish-btn reveal reveal-pop reveal-3">
+      اكتب مباركتك هنا ✨
+    </a>
+  </section>
+
+  <footer>صُنع بحب من منه لـ <span> إسراء</span></footer>
+</main>
+
+<script>
+  // ---- Scroll reveal: fade/rise elements in as they enter the viewport ----
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.18, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(function(el){ revealObserver.observe(el); });
+
+  // ---- Slow, calm scrolling ----
+  // Eases mouse-wheel scrolling into a gentle glide instead of the
+  // browser's default snappy jump. Respects reduced-motion and leaves
+  // touch scrolling (mobile) untouched for natural feel.
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+     && !('ontouchstart' in window)){
+    let current = window.scrollY;
+    let target = window.scrollY;
+    let ticking = false;
+    const ease = 0.12;        // lower = slower, heavier glide
+    const speedFactor = 0.75; // lower = less distance per wheel tick
+
+    function clampTarget(v){
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(v, max));
+    }
+    function animate(){
+      current += (target - current) * ease;
+      if(Math.abs(target - current) < 0.4){ current = target; }
+      window.scrollTo(0, current);
+      if(current !== target){ requestAnimationFrame(animate); }
+      else { ticking = false; }
+    }
+    window.addEventListener('wheel', function(e){
+      e.preventDefault();
+      target = clampTarget(target + e.deltaY * speedFactor);
+      if(!ticking){ ticking = true; requestAnimationFrame(animate); }
+    }, { passive:false });
+
+    // Keep our target in sync if the user scrolls another way (keyboard, etc.)
+    window.addEventListener('scroll', function(){
+      if(!ticking){ current = window.scrollY; target = window.scrollY; }
+    });
+  }
+
+  // ---- Background music: native <audio> element, started on the
+  // "open invitation" click (a genuine user gesture, so autoplay-with-
+  // sound is allowed by every browser). ----
+  const musicBtn = document.getElementById('music-toggle');
+  const bgMusic = document.getElementById('bg-music');
+  let playing = false;
+
+  document.getElementById('open-invite').addEventListener('click', function(){
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('main').classList.add('show');
+
+    bgMusic.volume = 0.7;
+    bgMusic.play().then(function(){
+      playing = true;
+      musicBtn.textContent = '⏸️';
+      musicBtn.setAttribute('aria-pressed', 'true');
+    }).catch(function(){
+      // Autoplay was blocked for some reason — user can still start it manually
+      playing = false;
+      musicBtn.textContent = '🎵';
+    });
+  });
+
+  musicBtn.addEventListener('click', function(){
+    if(playing){ bgMusic.pause(); musicBtn.textContent = '🎵'; }
+    else { bgMusic.play().catch(()=>{}); musicBtn.textContent = '⏸️'; }
+    playing = !playing;
+    musicBtn.setAttribute('aria-pressed', playing);
+  });
+
+  // ---- Countdown ----
+  const target = new Date('2026-08-25T20:00:00');
+  function updateCountdown(){
+    const now = new Date();
+    let diff = target - now;
+    if(diff < 0) diff = 0;
+    const d = Math.floor(diff / (1000*60*60*24));
+    const h = Math.floor((diff / (1000*60*60)) % 24);
+    const m = Math.floor((diff / (1000*60)) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+    document.getElementById('cd-days').textContent = String(d).padStart(2,'0');
+    document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-min').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-sec').textContent = String(s).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+</script>
+</body>
+</html>
